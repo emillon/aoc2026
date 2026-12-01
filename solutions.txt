@@ -1,0 +1,2 @@
+Day 01 part 1: 99912526
+Day 01 part 2: 0
