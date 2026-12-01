@@ -32,19 +32,27 @@ let add = function
   | Some n -> n + 1
 ;;
 
-let f1 s =
+let f_gen s ~compare =
   parse s
   |> List.fold ~init:(Map.empty (module Int)) ~f:(Map.update ~f:add)
   |> Map.to_alist
-  |> List.sort ~compare:(Comparable.reverse (Comparable.lift Int.compare ~f:snd))
+  |> List.sort ~compare:(Comparable.lift compare ~f:snd)
   |> most_common
   |> Algo.product
 ;;
+
+let f1 = f_gen ~compare:[%compare: int Comparable.reversed]
 
 let%expect_test "f1" =
   f1 sample |> printf "%d";
   [%expect {| 186276 |}]
 ;;
 
-let f2 _s = 0
+let f2 = f_gen ~compare:[%compare: int]
+
+let%expect_test "f2" =
+  f2 sample |> printf "%d";
+  [%expect {| 193050 |}]
+;;
+
 let run () = Run.run ~f1 ~f2 Day01_input.data
