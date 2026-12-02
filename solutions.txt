@@ -1,2 +1,4 @@
 Day 01 part 1: 99912526
 Day 01 part 2: 544753692
+Day 02 part 1: 3457
+Day 02 part 2: 5581
