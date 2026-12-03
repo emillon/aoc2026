@@ -65,18 +65,12 @@ module Decode = struct
 
   let term =
     let open Cmdliner.Term.Syntax in
-    let+ input_file
-    and+ raw =
-      let open Cmdliner.Arg in
-      value & flag & info [ "raw" ]
-    in
+    let+ input_file in
     let encoded = read_input_file input_file in
     let data_opt = Dots.decode encoded in
-    match raw, data_opt with
-    | true, None -> failwith "data is None"
-    | true, Some data -> printf "%s" data
-    | false, None -> printf "let data = None\n"
-    | false, Some data -> printf "let data = Some {|%s|}\n" data
+    match data_opt with
+    | None -> printf "let data = None\n"
+    | Some data -> printf "let data = Some {|%s|}\n" data
   ;;
 
   let cmd = Cmdliner.Cmd.v info term
