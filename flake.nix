@@ -28,7 +28,7 @@
           inputsFrom = [ self.packages.${system}.default ];
           nativeBuildInputs = with pkgs.ocamlPackages; [
             merlin
-            ocamlformat_0_28_1
+            ocamlformat_0_29_0
           ];
         };
       });
