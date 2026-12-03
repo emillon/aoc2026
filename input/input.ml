@@ -11,8 +11,6 @@ let read_input_file = function
   | None -> In_channel.input_all stdin
 ;;
 
-type format = Dots
-
 module Dots = struct
   let base = 0x2800
 
@@ -49,21 +47,14 @@ module Dots = struct
   ;;
 end
 
-let format =
-  let open Cmdliner.Arg in
-  required & opt (some & enum [ "dots", Dots ]) None & info [ "format" ]
-;;
-
 module Encode = struct
   let info = Cmdliner.Cmd.info "encode"
 
   let term =
     let open Cmdliner.Term.Syntax in
-    let+ input_file
-    and+ format in
+    let+ input_file in
     let data = read_input_file input_file in
-    match format with
-    | Dots -> Dots.encode data
+    Dots.encode data
   ;;
 
   let cmd = Cmdliner.Cmd.v info term
@@ -75,16 +66,12 @@ module Decode = struct
   let term =
     let open Cmdliner.Term.Syntax in
     let+ input_file
-    and+ format
     and+ raw =
       let open Cmdliner.Arg in
       value & flag & info [ "raw" ]
     in
     let encoded = read_input_file input_file in
-    let data_opt =
-      match format with
-      | Dots -> Dots.decode encoded
-    in
+    let data_opt = Dots.decode encoded in
     match raw, data_opt with
     | true, None -> failwith "data is None"
     | true, Some data -> printf "%s" data

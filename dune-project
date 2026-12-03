@@ -6,4 +6,4 @@
  (name dots)
  (implementation
   (extension dots)
-  (preprocess (run input/input.exe decode %{input-file} --format dots))))
+  (preprocess (run input/input.exe decode %{input-file}))))
