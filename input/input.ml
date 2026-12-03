@@ -29,7 +29,7 @@ module Dots = struct
     flush ()
   ;;
 
-  let decode s =
+  let decode_dots s =
     let low = Uchar.of_scalar_exn base in
     let high = Uchar.of_scalar_exn (base + 0xff) in
     s
@@ -41,6 +41,11 @@ module Dots = struct
       then None
       else raise_s [%message "decode" (c : Uchar.t)])
     |> String.Utf8.to_string
+  ;;
+
+  let decode = function
+    | "x\n" -> None
+    | s -> Some (decode_dots s)
   ;;
 end
 
@@ -76,11 +81,15 @@ module Decode = struct
       value & flag & info [ "raw" ]
     in
     let encoded = read_input_file input_file in
-    let data =
+    let data_opt =
       match format with
       | Dots -> Dots.decode encoded
     in
-    if raw then printf "%s" data else printf "let data = {|%s|}\n" data
+    match raw, data_opt with
+    | true, None -> failwith "data is None"
+    | true, Some data -> printf "%s" data
+    | false, None -> printf "let data = None\n"
+    | false, Some data -> printf "let data = Some {|%s|}\n" data
   ;;
 
   let cmd = Cmdliner.Cmd.v info term
