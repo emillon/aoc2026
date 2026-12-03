@@ -63,14 +63,15 @@ end
 module Decode = struct
   let info = Cmdliner.Cmd.info "decode"
 
+  let pp_data oc = function
+    | None -> Out_channel.fprintf oc "None"
+    | Some data -> Out_channel.fprintf oc "Some {|%s|}" data
+  ;;
+
   let term =
     let open Cmdliner.Term.Syntax in
     let+ input_file in
-    let encoded = read_input_file input_file in
-    let data_opt = Dots.decode encoded in
-    match data_opt with
-    | None -> printf "let data = None\n"
-    | Some data -> printf "let data = Some {|%s|}\n" data
+    input_file |> read_input_file |> Dots.decode |> printf "let data = %a\n" pp_data
   ;;
 
   let cmd = Cmdliner.Cmd.v info term
