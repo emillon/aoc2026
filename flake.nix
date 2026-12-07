@@ -28,10 +28,12 @@
         };
         devShells.default = pkgs.mkShell {
           inputsFrom = [ self.packages.${system}.default ];
-          nativeBuildInputs = with pkgs.ocamlPackages; [
+          nativeBuildInputs = [
+            pkgs.prek
+          ] ++ (with pkgs.ocamlPackages; [
             merlin
             ocamlformat_0_29_0
-          ];
+          ]);
           shellHook = ''
             unset LIBRARY_PATH
           '';

@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: dune-fmt
+        name: dune fmt
+        entry: dune build @fmt
+        language: system
+        pass_filenames: false
+        files: '(^|/)dune(-project|-workspace)?$|\.(ml|mli)$'
