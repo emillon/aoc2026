@@ -8,6 +8,7 @@
       let
         pkgs = import nixpkgs {
           inherit system;
+          overlays = [ (import ./overlay) ];
         };
       in
       {
@@ -31,6 +32,9 @@
             merlin
             ocamlformat_0_29_0
           ];
+          shellHook = ''
+            unset LIBRARY_PATH
+          '';
         };
       });
 }
