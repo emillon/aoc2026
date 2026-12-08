@@ -12,8 +12,8 @@ Day 06 part 1: 1282
 Day 06 part 2: 42,37
 Day 07 part 1: 10599,11485
 Day 07 part 2: 14464,16258
-Day 08 part 1: -
-Day 08 part 2: -
+Day 08 part 1: stnqtjcnqfwjcnsn
+Day 08 part 2: stfwncjtqstfwjcq
 Day 09 part 1: -
 Day 09 part 2: -
 Day 10 part 1: -
