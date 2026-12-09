@@ -17,11 +17,20 @@ module Dir = struct
     | W
   [@@deriving sexp_of]
 
+  let all = [ N; S; E; W ]
+
   let opp = function
     | N -> S
     | S -> N
     | E -> W
     | W -> E
+  ;;
+
+  let vec = function
+    | N -> 0, -1
+    | S -> 0, 1
+    | E -> 1, 0
+    | W -> -1, 0
   ;;
 
   let has_connection d t =
@@ -232,5 +241,110 @@ let%expect_test "f1" =
   [%expect {| 1853455 |}]
 ;;
 
-let f2 _ = 0
+let find_todo t =
+  Map.fold t ~init:[] ~f:(fun ~key ~data acc ->
+    match data with
+    | Empty -> key :: acc
+    | Block | EW | NE | NS | NW | SE | SW -> acc)
+;;
+
+let all_tiles = [ EW; NE; NS; NW; SE; SW ]
+
+let dirs : _ -> Dir.t * Dir.t = function
+  | EW -> E, W
+  | NE -> N, E
+  | NS -> N, S
+  | NW -> N, W
+  | SE -> S, E
+  | SW -> S, W
+  | v -> raise_s [%message "dirs" (v : tile)]
+;;
+
+let locally_ok t key =
+  let v = Map.find t key in
+  List.for_all Dir.all ~f:(fun dir ->
+    let ours = Dir.has_connection dir v in
+    let theirs = has_connection_opp dir (Map.find t (Vec.add key (Dir.vec dir))) in
+    match ours, theirs with
+    | None, _ | _, None -> true
+    | Some a, Some b -> Bool.equal a b)
+;;
+
+let find_pos t pos =
+  match Map.find_exn t pos with
+  | Empty -> None
+  | (EW | NE | NS | NW | SE | SW) as v ->
+    let a, b = dirs v in
+    Some (Vec.add pos (Dir.vec a), Vec.add pos (Dir.vec b))
+  | Block as v -> raise_s [%message "find_pos" (v : tile)]
+;;
+
+let has_short_cycle_around ~traces t start =
+  let rec go pos prev_pos acc =
+    if Vec.equal start pos
+    then acc < traces
+    else (
+      match find_pos t pos with
+      | None -> false
+      | Some (np0, np1) ->
+        if Vec.equal np0 prev_pos then go np1 pos (acc + 1) else go np0 pos (acc + 1))
+  in
+  let pos0, _ = Option.value_exn (find_pos t start) in
+  go pos0 start 1
+;;
+
+let globally_ok ~traces t pos = not (has_short_cycle_around ~traces t pos)
+
+let propagate ~traces t start_pos =
+  let neighbours p = List.map Dir.all ~f:(fun d -> Vec.add p (Dir.vec d)) in
+  let rec loop t = function
+    | [] -> Some t
+    | p :: q ->
+      (match Map.find t p with
+       | Some Empty ->
+         let get dir = has_connection_opp dir (Map.find t (Vec.add p (Dir.vec dir))) in
+         let n = get N in
+         let s = get S in
+         let e = get E in
+         let w = get W in
+         (match fill_blank ~n ~s ~e ~w with
+          | exception _ -> None
+          | Some Block -> None
+          | Some tile ->
+            let t' = Map.set t ~key:p ~data:tile in
+            if globally_ok ~traces t' p then loop t' (neighbours p @ q) else None
+          | None -> loop t q)
+       | _ -> loop t q)
+  in
+  loop t (neighbours start_pos)
+;;
+
+let fill_completely t =
+  let traces =
+    Map.count t ~f:(function
+      | Block -> false
+      | Empty | EW | NE | NS | NW | SE | SW -> true)
+  in
+  let exception Found of t in
+  let rec go t todo =
+    let todo = List.filter todo ~f:(fun p -> equal_tile (Map.find_exn t p) Empty) in
+    match todo with
+    | [] -> raise (Found t)
+    | pos :: rest ->
+      List.iter all_tiles ~f:(fun tile ->
+        let t' = Map.set t ~key:pos ~data:tile in
+        if locally_ok t' pos && globally_ok ~traces t' pos
+        then (
+          match propagate ~traces t' pos with
+          | None -> ()
+          | Some t'' -> go t'' rest))
+  in
+  try
+    go t (find_todo t);
+    raise_s [%message "fill_completely" "no candidate"]
+  with
+  | Found t -> t
+;;
+
+let f2 s = parse s |> fill |> fill_completely |> microseconds
 let run () = Run.run ~f1 ~f2 Day09_input.data
