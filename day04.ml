@@ -1,18 +1,19 @@
 let fits s k =
-  let bins =
-    String.foldi
-      s
-      ~init:(Map.empty (module Int))
-      ~f:(fun i acc c ->
-        match c with
-        | '?' -> acc
-        | c ->
-          Map.update acc (i % k) ~f:(fun vo ->
-            match vo with
-            | None -> Set.singleton (module Char) c
-            | Some v -> Set.add v c))
-  in
-  Map.for_all bins ~f:(fun bin -> Set.length bin < 2)
+  let exception No in
+  let m = Bytes.make k ' ' in
+  try
+    String.iteri s ~f:(fun i c ->
+      match c with
+      | '?' -> ()
+      | _ ->
+        let idx = i % k in
+        (match Bytes.get m idx with
+         | ' ' -> Bytes.set m idx c
+         | c' when Char.equal c c' -> ()
+         | _ -> raise No));
+    true
+  with
+  | No -> false
 ;;
 
 let shortest s =
