@@ -17,7 +17,7 @@ Day 08 part 2: stfwncjtqstfwjcq
 Day 09 part 1: 8019015902
 Day 09 part 2: 8736912679
 Day 10 part 1: 56958648320
-Day 10 part 2: 0
+Day 10 part 2: 1061886400
 Day 11 part 1: -
 Day 11 part 2: -
 Day 12 part 1: -

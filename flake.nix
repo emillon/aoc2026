@@ -20,6 +20,7 @@
           buildInputs = with pkgs.ocamlPackages; [
             angstrom
             cmdliner
+            core_kernel
             diet
             ocamlgraph
             ppx_jane
