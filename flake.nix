@@ -21,8 +21,6 @@
             angstrom
             cmdliner
             core_kernel
-            diet
-            ocamlgraph
             ppx_jane
             z3
           ];
