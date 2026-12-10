@@ -59,5 +59,26 @@ let () =
   printf
     {|
      )))
+
+  (rule
+   (alias bench)
+   (deps (universe))
+   (action
+    (pipe-stdout
+     (progn
+     |};
+  for i = 1 to days do
+    printf
+      {|
+      (run ./run%02d.exe --part 1 --bench)
+      (run ./run%02d.exe --part 2 --bench)
+     |}
+      i
+      i
+  done;
+  printf
+    {|
+     )
+     (run ../bench/bench.exe))))
       |}
 ;;

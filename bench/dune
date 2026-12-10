@@ -1,0 +1,4 @@
+(executable
+ (name bench)
+ (flags :standard -open Base -open Stdio)
+ (libraries base core stdio))
