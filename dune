@@ -1,6 +1,6 @@
 (library
  (public_name aoc2026)
- (libraries angstrom cmdliner core core_kernel.pairing_heap z3)
+ (libraries angstrom cmdliner core core_kernel.pairing_heap diet z3)
  (flags :standard -open Base -open Stdio)
  (inline_tests)
  (preprocess

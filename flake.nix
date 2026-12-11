@@ -21,6 +21,7 @@
             angstrom
             cmdliner
             core_kernel
+            diet
             ppx_jane
             z3
           ];

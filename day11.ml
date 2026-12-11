@@ -91,5 +91,57 @@ let%expect_test "f1" =
   [%expect {| 3545 |}]
 ;;
 
-let f2 _ = 0
+module Abs = struct
+  module D = Diet.Int
+  module I = Diet.Int.Interval
+
+  let of_interval x y = D.add (I.make x y) D.empty
+  let singleton n = of_interval n n
+  let map_interval t ~f = D.fold (fun i acc -> D.add (f i) acc) t D.empty
+
+  let opp t =
+    map_interval t ~f:(fun i ->
+      let x = I.x i in
+      let y = I.y i in
+      I.make (-y) (-x))
+  ;;
+
+  let add t d =
+    map_interval t ~f:(fun i ->
+      let x = I.x i in
+      let y = I.y i in
+      I.make (x + d) (y + d))
+  ;;
+
+  let union = D.union
+  let inter = D.inter
+  let cardinal = D.cardinal
+  let lt x = of_interval Int.min_value (x - 1)
+  let ge x = of_interval x Int.max_value
+  let gt x = of_interval (x + 1) Int.max_value
+  let le x = of_interval Int.min_value x
+end
+
+let backward_base a = function
+  | Add d -> Abs.add a (-d)
+  | Sub d -> Abs.add (Abs.opp a) d
+;;
+
+let backward t ~init =
+  List.fold_right t ~init:(Abs.singleton init) ~f:(fun { base; cond } a ->
+    let taken = backward_base a base in
+    match cond with
+    | None -> taken
+    | Some (Lt b) -> Abs.union (Abs.inter (Abs.lt b) taken) (Abs.inter (Abs.ge b) a)
+    | Some (Gt b) -> Abs.union (Abs.inter (Abs.gt b) taken) (Abs.inter (Abs.le b) a))
+  |> Abs.cardinal
+;;
+
+let f2 s = parse s |> backward ~init:2026
+
+let%expect_test "f2" =
+  f2 sample |> printf "%d";
+  [%expect {| 40 |}]
+;;
+
 let run () = Run.run ~f1 ~f2 Day11_input.data

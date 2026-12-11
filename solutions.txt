@@ -19,6 +19,6 @@ Day 09 part 2: 8736912679
 Day 10 part 1: 56958648320
 Day 10 part 2: 1061886400
 Day 11 part 1: 6239292
-Day 11 part 2: 0
+Day 11 part 2: 188454573667360
 Day 12 part 1: -
 Day 12 part 2: -
