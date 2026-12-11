@@ -108,12 +108,7 @@ let%expect_test "f1" =
 ;;
 
 module Robot_vector = struct
-  module T = struct
-    type t = Vec.t list [@@deriving compare, sexp_of]
-  end
-
-  include T
-  include Comparable.Make (T)
+  type t = Vec.t list [@@deriving compare, hash, sexp_of]
 
   let initial t = Set.to_list t.robots
 
@@ -144,16 +139,16 @@ let broadcast_len t =
   in
   let heap = Pairing_heap.create ~cmp:State.compare () in
   let initial = make_state (Robot_vector.initial t) 0 in
-  let best = ref (Map.empty (module Robot_vector)) in
+  let best = Hashtbl.create (module Robot_vector) in
   let add x =
     Pairing_heap.add heap x;
-    best := Map.set !best ~key:x.robots ~data:x.moves
+    Hashtbl.set best ~key:x.robots ~data:x.moves
   in
   add initial;
   try
     while not (Pairing_heap.is_empty heap) do
       let state = Pairing_heap.pop_exn heap in
-      if state.moves <= Map.find_exn !best state.robots
+      if state.moves <= Hashtbl.find_exn best state.robots
       then
         if state.heuristic = 0
         then raise (Found state.moves)
@@ -163,7 +158,7 @@ let broadcast_len t =
             let moves' = state.moves + 1 in
             let state' = make_state robots moves' in
             let is_better =
-              match Map.find !best robots with
+              match Hashtbl.find best robots with
               | None -> true
               | Some prev -> moves' < prev
             in

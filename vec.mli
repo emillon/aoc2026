@@ -1,8 +1,8 @@
 type t = int * int [@@deriving sexp]
 
 include Comparable.S with type t := t
-include Hashable.Key with type t := t
 
+val hash_fold_t : Hash.state -> t -> Hash.state
 val zero : t
 val one : t
 val i : t
